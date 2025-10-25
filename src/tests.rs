@@ -32,7 +32,7 @@ mod tests {
         writeln!(file, "2;Submit exam;5;InProgress").unwrap();
         writeln!(file, "3;Clean room;2;Done;1,2").unwrap();
 
-        let tasks = load_tasks_from_file(file_path).unwrap();
+        let tasks = load_tasks_from_file_variante1(file_path).unwrap();
         assert_eq!(tasks.len(), 3);
         assert!(tasks[0].display().contains("Do laundry"));
 
@@ -62,8 +62,8 @@ mod tests {
         let mut file = File::create(file_path).unwrap();
         writeln!(file, "1;Do laundry;3;Todo").unwrap();
         writeln!(file, "1;Submit exam;5;InProgress").unwrap();
-        
-        let res = load_tasks_from_file(file_path);
+
+        let res = load_tasks_from_file_variante1(file_path);
         assert!(res.is_err(), "Expected an error for malformed input");
 
         std::fs::remove_file(file_path).unwrap();
@@ -81,14 +81,14 @@ mod tests {
         writeln!(file, "2;Weird priority;high;Todo").unwrap();
         writeln!(file, "3;Unknown status;2;AlmostDone").unwrap();
 
-        let res = load_tasks_from_file(file_path);
+        let res = load_tasks_from_file_variante1(file_path);
         println!("{:?}", res);
         assert!(res.is_err(), "Expected an error for malformed input");
 
         std::fs::remove_file(file_path).unwrap();
     }
 
-     #[test]
+    #[test]
     fn find_circular_deps() {
         let mut tasks = Vec::new();
         let t1 = Task::new_with_deps(1, "Test1".to_string(), 1, &vec![2]);
@@ -102,7 +102,7 @@ mod tests {
         assert!(res.is_some(), "Expected an cycle");
     }
 
-        #[test]
+    #[test]
     fn no_circular_deps() {
         let mut tasks = Vec::new();
         let t1 = Task::new_with_deps(1, "Task1".to_string(), 1, &vec![2]);
@@ -159,7 +159,7 @@ mod tests {
         let t2 = Task::new_with_deps(2, "B".to_string(), 1, &vec![]);
         let t3 = Task::new_with_deps(3, "C".to_string(), 1, &vec![4]);
         let t4 = Task::new_with_deps(4, "D".to_string(), 1, &vec![5]);
-        let t5 = Task::new_with_deps(5, "E".to_string(), 1, &vec![3]); 
+        let t5 = Task::new_with_deps(5, "E".to_string(), 1, &vec![3]);
         tasks.push(t1);
         tasks.push(t2);
         tasks.push(t3);
@@ -184,4 +184,3 @@ mod tests {
         assert!(res.is_none(), "Expected no cycles in independent tasks");
     }
 }
-
